@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StudyOS — Student Life Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0A0C10;--surface:#11141A;--card:#181C25;--border:#252A36;
+  --accent:#4F8EF7;--accent2:#7C3AED;--accent3:#10B981;--accent4:#F59E0B;--accent5:#EF4444;
+  --text:#F0F4FF;--text2:#8892A4;--text3:#4A5568;
+  --font:'Sora',sans-serif;--mono:'JetBrains Mono',monospace;
+  --r:14px;--r2:10px;--r3:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh;max-width:1200px;margin:0 auto}
+@media(max-width:768px){.app{grid-template-columns:1fr;grid-template-rows:auto 1fr}}
+
+/* SIDEBAR */
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:1.5rem 1rem;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto}
+@media(max-width:768px){.sidebar{height:auto;flex-direction:row;padding:0.5rem;overflow-x:auto;border-right:none;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;gap:2px}}
+.brand{display:flex;align-items:center;gap:10px;padding:0.5rem 0.5rem 1.25rem;border-bottom:1px solid var(--border);margin-bottom:0.5rem}
+@media(max-width:768px){.brand{display:none}}
+.brand-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.brand-name{font-size:14px;font-weight:600;letter-spacing:-0.3px}
+.brand-sub{font-size:11px;color:var(--text2);margin-top:1px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:var(--r3);cursor:pointer;color:var(--text2);font-size:13px;font-weight:400;border:none;background:none;width:100%;text-align:left;transition:all 0.15s;position:relative;white-space:nowrap}
+.nav-item:hover{background:var(--card);color:var(--text)}
+.nav-item.active{background:rgba(79,142,247,0.12);color:var(--accent);font-weight:500}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:60%;background:var(--accent);border-radius:0 3px 3px 0}
+@media(max-width:768px){.nav-item{padding:8px 10px;border-radius:8px;flex-direction:column;gap:3px;font-size:10px;min-width:60px;justify-content:center;align-items:center}}
+@media(max-width:768px){.nav-item.active::before{display:none}}
+.nav-icon{font-size:16px;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--accent5);color:#fff;font-size:10px;padding:1px 6px;border-radius:20px;font-family:var(--mono)}
+@media(max-width:768px){.nav-badge{margin-left:0}}
+.sep{height:1px;background:var(--border);margin:4px 0}
+@media(max-width:768px){.sep{display:none}}
+.footer-info{margin-top:auto;padding:10px 12px;background:rgba(79,142,247,0.06);border-radius:var(--r3);border:1px solid rgba(79,142,247,0.12)}
+@media(max-width:768px){.footer-info{display:none}}
+.footer-info .fi-name{font-size:12px;font-weight:500}
+.footer-info .fi-sub{font-size:11px;color:var(--text2);margin-top:2px}
+
+/* MAIN */
+.main{padding:1.75rem;overflow-y:auto;max-height:100vh}
+@media(max-width:768px){.main{padding:1rem;max-height:none}}
+.panel{display:none;animation:fadeIn 0.2s ease}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* PAGE HEADER */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;gap:12px;flex-wrap:wrap}
+.ph-title{font-size:20px;font-weight:600;letter-spacing:-0.5px}
+.ph-sub{font-size:13px;color:var(--text2);margin-top:3px}
+
+/* STAT CARDS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:1.5rem}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:14px 16px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat-card.blue::before{background:var(--accent)}
+.stat-card.purple::before{background:var(--accent2)}
+.stat-card.green::before{background:var(--accent3)}
+.stat-card.amber::before{background:var(--accent4)}
+.stat-card.red::before{background:var(--accent5)}
+.stat-num{font-size:28px;font-weight:700;font-family:var(--mono);letter-spacing:-1px}
+.stat-lbl{font-size:11px;color:var(--text2);margin-top:4px;text-transform:uppercase;letter-spacing:0.5px}
+
+/* PROGRESS */
+.prog-wrap{margin-bottom:1.5rem}
+.prog-label{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:6px}
+.prog-track{height:6px;background:var(--border);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 0.5s cubic-bezier(0.4,0,0.2,1)}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem;margin-bottom:12px}
+.card-header{font-size:13px;font-weight:500;color:var(--text2);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+
+/* FORM */
+.form-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px}
+@media(max-width:500px){.form-row{grid-template-columns:1fr}}
+.form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:400px){.form-grid{grid-template-columns:1fr}}
+input[type=text],input[type=date],input[type=time],select,textarea{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r3);
+  color:var(--text);font-family:var(--font);font-size:13px;
+  padding:8px 12px;outline:none;width:100%;transition:border-color 0.15s
+}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+select option{background:var(--surface)}
+.btn{padding:8px 16px;border-radius:var(--r3);font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all 0.15s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:hover{background:#3a7de8;border-color:#3a7de8;color:#fff}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-icon{padding:6px 8px;border:none;background:none;color:var(--text3);cursor:pointer;border-radius:4px;transition:all 0.15s;font-size:14px}
+.btn-icon:hover{background:var(--border);color:var(--text)}
+.btn-danger{color:var(--accent5)!important}
+.btn-danger:hover{background:rgba(239,68,68,0.1)!important}
+
+/* TASKS */
+.task-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);transition:opacity 0.2s}
+.task-item:last-child{border-bottom:none}
+.task-item.done-item{opacity:0.45}
+.cb-wrap{padding-top:2px}
+.cb{width:17px;height:17px;border-radius:5px;border:1.5px solid var(--border);background:transparent;cursor:pointer;-webkit-appearance:none;appearance:none;position:relative;flex-shrink:0;transition:all 0.15s}
+.cb:checked{background:var(--accent3);border-color:var(--accent3)}
+.cb:checked::after{content:'✓';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;font-size:10px;font-weight:700}
+.task-body{flex:1;min-width:0}
+.task-title{font-size:14px;word-break:break-word}
+.task-title.done{text-decoration:line-through;color:var(--text2)}
+.task-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;align-items:center}
+.pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.pill-blue{background:rgba(79,142,247,0.15);color:#7BB3FF}
+.pill-green{background:rgba(16,185,129,0.15);color:#34D399}
+.pill-amber{background:rgba(245,158,11,0.15);color:#FCD34D}
+.pill-red{background:rgba(239,68,68,0.15);color:#FCA5A5}
+.pill-purple{background:rgba(124,58,237,0.15);color:#A78BFA}
+.pill-teal{background:rgba(20,184,166,0.15);color:#5EEAD4}
+.pill-gray{background:rgba(255,255,255,0.07);color:var(--text2)}
+.task-date{font-size:11px;color:var(--text2)}
+.task-actions{display:flex;gap:2px;opacity:0;transition:opacity 0.15s}
+.task-item:hover .task-actions{opacity:1}
+@media(max-width:768px){.task-actions{opacity:1}}
+.filter-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+
+/* AI CHAT */
+.chat-area{height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:12px;background:var(--surface);border-radius:var(--r2);border:1px solid var(--border);margin-bottom:12px}
+@media(max-width:600px){.chat-area{height:280px}}
+.msg-wrap{display:flex;flex-direction:column}
+.msg-wrap.user{align-items:flex-end}
+.msg-wrap.ai{align-items:flex-start}
+.msg-bubble{max-width:85%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.6;word-break:break-word}
+.msg-wrap.user .msg-bubble{background:var(--accent);color:#fff;border-radius:12px 12px 3px 12px}
+.msg-wrap.ai .msg-bubble{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:12px 12px 12px 3px}
+.msg-time{font-size:10px;color:var(--text3);margin-top:3px;font-family:var(--mono)}
+.chat-input-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.chat-input-row textarea{resize:none;height:70px;border-radius:var(--r2)}
+.quick-btns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.typing-dot{display:inline-flex;gap:3px;align-items:center}
+.typing-dot span{width:6px;height:6px;border-radius:50%;background:var(--text2);display:inline-block;animation:bounce 1.2s infinite}
+.typing-dot span:nth-child(2){animation-delay:0.2s}
+.typing-dot span:nth-child(3){animation-delay:0.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+/* TIMETABLE */
+.tt-wrap{overflow-x:auto}
+.tt-table{width:100%;border-collapse:collapse;font-size:13px;min-width:600px}
+.tt-table th{padding:10px 12px;text-align:left;font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text2);border-bottom:1px solid var(--border);white-space:nowrap}
+.tt-table td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle}
+.tt-table tr:hover td{background:rgba(255,255,255,0.02)}
+.tt-table tr:last-child td{border-bottom:none}
+.time-cell{font-family:var(--mono);font-size:12px;color:var(--text2);white-space:nowrap}
+.sub-chip{display:inline-flex;align-items:center;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:500}
+
+/* NOTES */
+.note-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:1rem;margin-bottom:8px;position:relative;transition:border-color 0.15s}
+.note-card:hover{border-color:var(--accent)}
+.note-text{font-size:13px;line-height:1.7;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.note-footer{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.note-date{font-size:11px;color:var(--text3);font-family:var(--mono)}
+
+/* POMODORO */
+.pomo-wrap{display:flex;flex-direction:column;align-items:center;padding:1.5rem 0}
+.pomo-ring{width:200px;height:200px;position:relative;margin-bottom:1.5rem}
+.pomo-ring svg{transform:rotate(-90deg);display:block}
+.ring-bg{fill:none;stroke:var(--border);stroke-width:8}
+.ring-fill{fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.pomo-time{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.pomo-time .t{font-size:36px;font-weight:700;font-family:var(--mono);letter-spacing:-2px}
+.pomo-time .l{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.pomo-btns{display:flex;gap:10px}
+.pomo-modes{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap;justify-content:center}
+.pomo-mode{padding:6px 14px;border-radius:20px;font-size:12px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;transition:all 0.15s;font-family:var(--font)}
+.pomo-mode.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.pomo-sessions{border-top:1px solid var(--border);padding-top:12px;text-align:center;margin-top:1rem}
+
+/* CALENDAR */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.cal-head{font-size:11px;text-align:center;color:var(--text2);padding:4px 0;font-weight:500}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:13px;border-radius:6px;cursor:pointer;transition:all 0.15s;color:var(--text2)}
+.cal-day:hover{background:var(--border)}
+.cal-day.today{background:var(--accent);color:#fff;font-weight:600}
+.cal-day.has-event::after{content:'';display:block;width:4px;height:4px;background:var(--accent3);border-radius:50%;margin:0 auto;margin-top:-2px}
+.cal-day.today.has-event::after{background:#fff}
+.cal-day.other-month{opacity:0.2}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.cal-nav h3{font-size:14px;font-weight:500}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;right:20px;background:var(--card);border:1px solid var(--border);border-radius:var(--r3);padding:10px 16px;font-size:13px;transform:translateY(60px);opacity:0;transition:all 0.3s;z-index:9999;pointer-events:none;max-width:280px}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.success{border-color:var(--accent3);color:var(--accent3)}
+#toast.error{border-color:var(--accent5);color:var(--accent5)}
+#toast.info{border-color:var(--accent);color:var(--accent)}
+
+.empty-state{text-align:center;padding:2rem 1rem;color:var(--text2)}
+.empty-state .ei{font-size:36px;margin-bottom:8px;opacity:0.4}
+.empty-state .et{font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="app">
+<!-- ═══ SIDEBAR ═══ -->
+<nav class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">📚</div>
+    <div>
+      <div class="brand-name">StudyOS</div>
+      <div class="brand-sub">MERN Stack App</div>
+    </div>
+  </div>
+  <button class="nav-item active" onclick="go('dashboard')"><span class="nav-icon">🏠</span><span>Dashboard</span></button>
+  <button class="nav-item" onclick="go('tasks')"><span class="nav-icon">✅</span><span>Tasks</span><span class="nav-badge" id="nb-tasks" style="display:none">0</span></button>
+  <button class="nav-item" onclick="go('ai')"><span class="nav-icon">🤖</span><span>AI Assistant</span></button>
+  <button class="nav-item" onclick="go('timetable')"><span class="nav-icon">🗓️</span><span>Timetable</span></button>
+  <button class="nav-item" onclick="go('notes')"><span class="nav-icon">📝</span><span>Notes</span></button>
+  <button class="nav-item" onclick="go('pomodoro')"><span class="nav-icon">🍅</span><span>Pomodoro</span></button>
+  <button class="nav-item" onclick="go('calendar')"><span class="nav-icon">📅</span><span>Calendar</span></button>
+  <div class="sep"></div>
+  <div class="footer-info">
+    <div class="fi-name">MongoDB · Express</div>
+    <div class="fi-sub">React · Node.js</div>
+  </div>
+</nav>
+
+<!-- ═══ MAIN CONTENT ═══ -->
+<main class="main">
+
+<!-- ── DASHBOARD ── -->
+<div class="panel active" id="panel-dashboard">
+  <div class="ph">
+    <div>
+      <div class="ph-title" id="dash-greet">Good morning! 👋</div>
+      <div class="ph-sub" id="dash-date"></div>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card blue"><div class="stat-num" id="ds-total">0</div><div class="stat-lbl">Total Tasks</div></div>
+    <div class="stat-card green"><div class="stat-num" id="ds-done">0</div><div class="stat-lbl">Completed</div></div>
+    <div class="stat-card amber"><div class="stat-num" id="ds-pending">0</div><div class="stat-lbl">Pending</div></div>
+    <div class="stat-card red"><div class="stat-num" id="ds-overdue">0</div><div class="stat-lbl">Overdue</div></div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-label"><span>Overall Progress</span><span id="ds-pct">0%</span></div>
+    <div class="prog-track"><div class="prog-fill" id="ds-bar" style="width:0%"></div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div class="card" style="grid-column:1/-1">
+      <div class="card-header">📋 Today's Tasks</div>
+      <div id="dash-tasks"><div class="empty-state" style="padding:1rem"><div class="et">No tasks due today 🎉</div></div></div>
+    </div>
+    <div class="card" style="grid-column:1/-1">
+      <div class="card-header">⏰ Today's Classes</div>
+      <div id="dash-classes"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── TASKS ── -->
+<div class="panel" id="panel-tasks">
+  <div class="ph"><div><div class="ph-title">Tasks & Assignments</div><div class="ph-sub">Manage all your academic work</div></div></div>
+  <div class="card">
+    <div class="card-header">➕ Add New Task</div>
+    <div class="form-row">
+      <input type="text" id="t-name" placeholder="Assignment or task title..." onkeydown="if(event.key==='Enter')addTask()"/>
+    </div>
+    <div class="form-grid">
+      <select id="t-sub">
+        <option>Mathematics</option><option>Physics</option><option>Chemistry</option>
+        <option>Computer Science</option><option>English</option><option>Biology</option>
+        <option>History</option><option>Other</option>
+      </select>
+      <select id="t-pri">
+        <option value="high">🔴 High Priority</option>
+        <option value="medium" selected>🟡 Medium</option>
+        <option value="low">🟢 Low</option>
+      </select>
+      <input type="date" id="t-due"/>
+    </div>
+    <textarea id="t-desc" placeholder="Optional: Add description or notes..." style="height:60px;resize:vertical;margin-bottom:10px"></textarea>
+    <button class="btn btn-primary" onclick="addTask()">+ Add Task</button>
+  </div>
+  <div class="filter-row">
+    <button class="btn btn-sm" id="f-all" onclick="filterTasks('all')">All</button>
+    <button class="btn btn-sm" id="f-pending" onclick="filterTasks('pending')">Pending</button>
+    <button class="btn btn-sm" id="f-done" onclick="filterTasks('done')">Completed</button>
+    <button class="btn btn-sm" id="f-high" onclick="filterTasks('high')">🔴 High</button>
+  </div>
+  <div class="card" id="task-list-wrap">
+    <div class="empty-state"><div class="ei">📋</div><div class="et">Add your first task above!</div></div>
+  </div>
+</div>
+
+<!-- ── AI ASSISTANT ── -->
+<div class="panel" id="panel-ai">
+  <div class="ph"><div><div class="ph-title">AI Study Assistant</div><div class="ph-sub">Powered by Claude AI · Ask anything academic</div></div></div>
+  <div class="card">
+    <div class="quick-btns">
+      <button class="btn btn-sm" onclick="quickAsk('Explain Newton\'s 3 laws of motion with examples')">Newton's Laws</button>
+      <button class="btn btn-sm" onclick="quickAsk('What is photosynthesis? Explain step by step')">Photosynthesis</button>
+      <button class="btn btn-sm" onclick="quickAsk('Solve quadratic equations – explain the formula')">Quadratic Eq.</button>
+      <button class="btn btn-sm" onclick="quickAsk('What are the main causes of World War 1?')">WW1 Causes</button>
+      <button class="btn btn-sm" onclick="quickAsk('Explain OOP concepts in programming with examples')">OOP Basics</button>
+      <button class="btn btn-sm" onclick="quickAsk('How does the human digestive system work?')">Digestion</button>
+    </div>
+    <div class="chat-area" id="chat-box">
+      <div class="msg-wrap ai">
+        <div class="msg-bubble">👋 Hi! I'm your AI study assistant powered by Claude.<br><br>Ask me anything — maths, science, history, coding, literature, or any subject. I'll explain concepts clearly, solve problems step by step, and help you prepare for exams! 🎓</div>
+        <div class="msg-time">Now</div>
+      </div>
+    </div>
+    <div class="chat-input-row">
+      <textarea id="chat-input" placeholder="Ask any academic question... (Enter to send, Shift+Enter for new line)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>
+      <button class="btn btn-primary" onclick="sendChat()" style="height:70px;padding:0 20px;font-size:18px">↑</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TIMETABLE ── -->
+<div class="panel" id="panel-timetable">
+  <div class="ph"><div><div class="ph-title">Class Timetable</div><div class="ph-sub">Weekly schedule — scroll horizontally on mobile</div></div></div>
+  <div class="card">
+    <div class="tt-wrap">
+      <table class="tt-table">
+        <thead><tr><th>Time</th><th>Monday</th><th>Tuesday</th><th>Wednesday</th><th>Thursday</th><th>Friday</th><th>Saturday</th></tr></thead>
+        <tbody id="tt-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ── NOTES ── -->
+<div class="panel" id="panel-notes">
+  <div class="ph"><div><div class="ph-title">Quick Notes</div><div class="ph-sub">Formulas, reminders, and lecture notes</div></div></div>
+  <div class="card">
+    <textarea id="note-text" style="height:110px;resize:vertical" placeholder="Write your note, formula, or reminder..."></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+      <select id="note-tag" style="width:auto;flex:none">
+        <option value="note">📝 Note</option>
+        <option value="formula">🔢 Formula</option>
+        <option value="reminder">⏰ Reminder</option>
+        <option value="important">⭐ Important</option>
+      </select>
+      <button class="btn btn-primary" onclick="saveNote()">Save Note</button>
+    </div>
+  </div>
+  <div id="notes-list"></div>
+</div>
+
+<!-- ── POMODORO ── -->
+<div class="panel" id="panel-pomodoro">
+  <div class="ph"><div><div class="ph-title">Pomodoro Timer</div><div class="ph-sub">25-minute focused study sessions</div></div></div>
+  <div class="card">
+    <div class="pomo-wrap">
+      <div class="pomo-modes">
+        <button class="pomo-mode active" onclick="setMode('work')">🎯 Focus 25m</button>
+        <button class="pomo-mode" onclick="setMode('short')">☕ Short Break 5m</button>
+        <button class="pomo-mode" onclick="setMode('long')">🌿 Long Break 15m</button>
+      </div>
+      <div class="pomo-ring">
+        <svg width="200" height="200" viewBox="0 0 200 200">
+          <circle class="ring-bg" cx="100" cy="100" r="88"/>
+          <circle class="ring-fill" id="pomo-circle" cx="100" cy="100" r="88" stroke-dasharray="553" stroke-dashoffset="0"/>
+        </svg>
+        <div class="pomo-time">
+          <div class="t" id="pomo-display">25:00</div>
+          <div class="l" id="pomo-label">FOCUS</div>
+        </div>
+      </div>
+      <div class="pomo-btns">
+        <button class="btn" onclick="resetPomo()">↺ Reset</button>
+        <button class="btn btn-primary" id="pomo-btn" onclick="togglePomo()">▶ Start</button>
+      </div>
+    </div>
+    <div class="pomo-sessions">
+      <span style="font-size:12px;color:var(--text2)">Sessions completed today: </span>
+      <span style="font-size:16px;font-weight:700;font-family:var(--mono);color:var(--accent)" id="pomo-count">0</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── CALENDAR ── -->
+<div class="panel" id="panel-calendar">
+  <div class="ph"><div><div class="ph-title">Academic Calendar</div><div class="ph-sub">View tasks due by date</div></div></div>
+  <div class="card">
+    <div class="cal-nav">
+      <button class="btn btn-sm" onclick="calNav(-1)">‹ Prev</button>
+      <h3 id="cal-title"></h3>
+      <button class="btn btn-sm" onclick="calNav(1)">Next ›</button>
+    </div>
+    <div class="cal-grid" id="cal-heads"></div>
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+  <div class="card" id="cal-events-card">
+    <div class="card-header" id="cal-sel-date">Click a date to view tasks</div>
+    <div id="cal-events-list"><div class="empty-state" style="padding:1rem"><div class="et">Select a date above</div></div></div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════
+let tasks  = JSON.parse(localStorage.getItem('sos2-tasks') || '[]');
+let notes  = JSON.parse(localStorage.getItem('sos2-notes') || '[]');
+let chatHistory = [];
+let taskFilter  = 'all';
+let calDate     = new Date();
+let pomoInterval= null;
+let pomoRunning = false;
+let pomoSeconds = 1500;
+let pomoTotal   = 1500;
+let pomoMode    = 'work';
+let pomoCount   = parseInt(localStorage.getItem('sos2-pomo') || '0');
+
+const MODES = {
+  work : {s:1500, l:'FOCUS',      c:'var(--accent)'},
+  short: {s:300,  l:'BREAK',      c:'var(--accent3)'},
+  long : {s:900,  l:'LONG BREAK', c:'var(--accent2)'}
+};
+const SUBS = {
+  'Mathematics':'pill-blue','Physics':'pill-purple','Chemistry':'pill-amber',
+  'Computer Science':'pill-teal','English':'pill-green','Biology':'pill-green',
+  'History':'pill-gray','Other':'pill-gray'
+};
+const TT_TIMES = ['8:00 – 9:00','9:15 – 10:15','10:30 – 11:30','11:45 – 12:45','2:00 – 3:00','3:15 – 4:15'];
+const TT_DATA  = [
+  ['Mathematics','Physics','English','CS','Maths Tut.','–'],
+  ['English','Chemistry','CS Lab','Physics','Chemistry','Sports'],
+  ['Physics','CS Theory','Chemistry','English','Biology','–'],
+  ['CS Theory','Mathematics','Physics Lab','Chemistry','English','Library'],
+  ['Chemistry','Biology','Mathematics','CS Project','Physics','Self Study'],
+  ['Biology','English','History','Mathematics','CS','–'],
+];
+const SUB_CHIP = {
+  'Mathematics':'pill-blue','Physics':'pill-purple','Chemistry':'pill-amber',
+  'CS':'pill-teal','CS Lab':'pill-teal','CS Theory':'pill-teal','CS Project':'pill-teal',
+  'Maths Tut.':'pill-blue','Biology':'pill-green','English':'pill-green',
+  'History':'pill-gray','Physics Lab':'pill-purple','Sports':'pill-amber',
+  'Library':'pill-gray','Self Study':'pill-gray','–':'pill-gray'
+};
+
+// ═══════════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════════
+function go(tab){
+  const tabs=['dashboard','tasks','ai','timetable','notes','pomodoro','calendar'];
+  document.querySelectorAll('.nav-item').forEach((n,i)=>n.classList.toggle('active', tabs[i]===tab));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+  if(tab==='dashboard') renderDash();
+  if(tab==='calendar')  renderCal();
+}
+
+// ═══════════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════════
+function toast(msg, type='success'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show '+type;
+  clearTimeout(t._t); t._t=setTimeout(()=>t.className='',2600);
+}
+
+// ═══════════════════════════════════════════════════
+//  TASKS
+// ═══════════════════════════════════════════════════
+function saveTasks(){ localStorage.setItem('sos2-tasks', JSON.stringify(tasks)); }
+
+function addTask(){
+  const name = document.getElementById('t-name').value.trim();
+  if(!name){ toast('Please enter a task name!','error'); return; }
+  tasks.push({
+    id: Date.now(),
+    title: name,
+    desc: document.getElementById('t-desc').value.trim(),
+    subject: document.getElementById('t-sub').value,
+    priority: document.getElementById('t-pri').value,
+    due: document.getElementById('t-due').value,
+    done: false,
+    createdAt: new Date().toISOString()
+  });
+  document.getElementById('t-name').value='';
+  document.getElementById('t-desc').value='';
+  saveTasks(); renderTasks(); renderDash(); updateBadge();
+  toast('Task added successfully! ✅');
+}
+
+function toggleTask(id){
+  const t=tasks.find(x=>x.id===id);
+  if(t){ t.done=!t.done; saveTasks(); renderTasks(); renderDash(); updateBadge(); }
+}
+
+function delTask(id){
+  if(!confirm('Delete this task?')) return;
+  tasks=tasks.filter(x=>x.id!==id);
+  saveTasks(); renderTasks(); renderDash(); updateBadge();
+  toast('Task deleted');
+}
+
+function filterTasks(f){
+  taskFilter=f;
+  ['all','pending','done','high'].forEach(k=>{
+    const b=document.getElementById('f-'+k);
+    if(b){ b.style.borderColor=k===f?'var(--accent)':''; b.style.color=k===f?'var(--accent)':''; }
+  });
+  renderTasks();
+}
+
+function renderTasks(){
+  let list = tasks;
+  if(taskFilter==='pending') list=tasks.filter(t=>!t.done);
+  else if(taskFilter==='done') list=tasks.filter(t=>t.done);
+  else if(taskFilter==='high') list=tasks.filter(t=>t.priority==='high');
+  const el=document.getElementById('task-list-wrap');
+  if(!list.length){
+    el.innerHTML='<div class="empty-state"><div class="ei">🎉</div><div class="et">No tasks here!</div></div>';
+    return;
+  }
+  el.innerHTML='<div>'+list.map(t=>`
+    <div class="task-item ${t.done?'done-item':''}">
+      <div class="cb-wrap"><input type="checkbox" class="cb" ${t.done?'checked':''} onchange="toggleTask(${t.id})"/></div>
+      <div class="task-body">
+        <div class="task-title ${t.done?'done':''}">${esc(t.title)}</div>
+        ${t.desc?`<div style="font-size:12px;color:var(--text2);margin-top:3px">${esc(t.desc)}</div>`:''}
+        <div class="task-meta">
+          <span class="pill ${SUBS[t.subject]||'pill-gray'}">${t.subject}</span>
+          <span class="pill ${t.priority==='high'?'pill-red':t.priority==='medium'?'pill-amber':'pill-green'}">${t.priority}</span>
+          ${t.due?`<span class="task-date">📅 ${t.due}</span>`:''}
+        </div>
+      </div>
+      <div class="task-actions">
+        <button class="btn-icon btn-danger" onclick="delTask(${t.id})" title="Delete">🗑️</button>
+      </div>
+    </div>`).join('')+'</div>';
+}
+
+function updateBadge(){
+  const n=tasks.filter(t=>!t.done).length;
+  const b=document.getElementById('nb-tasks');
+  b.textContent=n; b.style.display=n?'inline':'none';
+}
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ═══════════════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════════════
+function renderDash(){
+  const now=new Date(), today=now.toISOString().split('T')[0], h=now.getHours();
+  document.getElementById('dash-greet').textContent=
+    (h<12?'Good morning! 🌅':h<17?'Good afternoon! ☀️':'Good evening! 🌙')+' Ready to study?';
+  document.getElementById('dash-date').textContent=
+    now.toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  const total=tasks.length, done=tasks.filter(t=>t.done).length;
+  const pending=tasks.filter(t=>!t.done).length;
+  const overdue=tasks.filter(t=>!t.done&&t.due&&t.due<today).length;
+  const pct=total?Math.round(done/total*100):0;
+
+  document.getElementById('ds-total').textContent=total;
+  document.getElementById('ds-done').textContent=done;
+  document.getElementById('ds-pending').textContent=pending;
+  document.getElementById('ds-overdue').textContent=overdue;
+  document.getElementById('ds-pct').textContent=pct+'%';
+  document.getElementById('ds-bar').style.width=pct+'%';
+
+  // Today's tasks
+  const tday=tasks.filter(t=>t.due===today);
+  const dte=document.getElementById('dash-tasks');
+  if(!tday.length){
+    dte.innerHTML='<div class="empty-state" style="padding:1rem"><div class="et">No tasks due today 🎉</div></div>';
+  } else {
+    dte.innerHTML='<div>'+tday.map(t=>`
+      <div class="task-item">
+        <div class="cb-wrap"><input type="checkbox" class="cb" ${t.done?'checked':''} onchange="toggleTask(${t.id})"/></div>
+        <div class="task-body">
+          <div class="task-title ${t.done?'done':''}">${esc(t.title)}</div>
+          <div class="task-meta"><span class="pill ${SUBS[t.subject]||'pill-gray'}">${t.subject}</span></div>
+        </div>
+      </div>`).join('')+'</div>';
+  }
+
+  // Today's classes
+  const dayMap={1:0,2:1,3:2,4:3,5:4,6:5,0:null};
+  const col=dayMap[now.getDay()];
+  const dce=document.getElementById('dash-classes');
+  if(col===null){
+    dce.innerHTML='<div class="empty-state" style="padding:1rem"><div class="et">No classes on Sunday! Enjoy your day 😊</div></div>';
+  } else {
+    dce.innerHTML=TT_TIMES.map((time,i)=>{
+      const sub=TT_DATA[i][col];
+      if(sub==='–') return '';
+      return `<div style="display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+        <span style="font-size:11px;font-family:var(--mono);color:var(--text2);min-width:96px">${time}</span>
+        <span class="pill ${SUB_CHIP[sub]||'pill-gray'}">${sub}</span>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  AI ASSISTANT
+// ═══════════════════════════════════════════════════
+function quickAsk(q){ document.getElementById('chat-input').value=q; sendChat(); }
+
+async function sendChat(){
+  const input=document.getElementById('chat-input');
+  const box=document.getElementById('chat-box');
+  const q=input.value.trim();
+  if(!q) return;
+  input.value='';
+
+  const now=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  box.innerHTML+=`<div class="msg-wrap user"><div class="msg-bubble">${esc(q).replace(/\n/g,'<br>')}</div><div class="msg-time">${now}</div></div>`;
+  chatHistory.push({role:'user',content:q});
+
+  const tid='m'+Date.now();
+  box.innerHTML+=`<div class="msg-wrap ai" id="${tid}"><div class="msg-bubble"><div class="typing-dot"><span></span><span></span><span></span></div></div></div>`;
+  box.scrollTop=box.scrollHeight;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:`You are a helpful AI study assistant for students in India (CBSE/UP Board/competitive exams like JEE, NEET).
+Answer academic questions step-by-step using clear, simple language.
+Support all subjects: Maths, Physics, Chemistry, Biology, CS, English, History, Geography.
+Use numbered steps for problems, give examples, and be encouraging.
+Keep answers concise but complete.`,
+        messages: chatHistory.slice(-16)
+      })
+    });
+    const data=await res.json();
+    const txt=(data.content||[]).map(c=>c.text||'').join('')||'Sorry, I could not answer that.';
+    chatHistory.push({role:'assistant',content:txt});
+    if(chatHistory.length>20) chatHistory=chatHistory.slice(-20);
+    const el=document.getElementById(tid);
+    if(el) el.innerHTML=`<div class="msg-bubble">${txt.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code style="background:var(--border);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:12px">$1</code>')}</div><div class="msg-time">${now}</div>`;
+  } catch(e){
+    const el=document.getElementById(tid);
+    if(el) el.innerHTML=`<div class="msg-bubble" style="color:var(--accent5)">⚠️ Connection error. Check your internet and try again.</div>`;
+  }
+  box.scrollTop=box.scrollHeight;
+}
+
+// ═══════════════════════════════════════════════════
+//  TIMETABLE
+// ═══════════════════════════════════════════════════
+function renderTT(){
+  document.getElementById('tt-body').innerHTML=TT_TIMES.map((time,i)=>
+    `<tr><td class="time-cell">${time}</td>`+
+    TT_DATA[i].map(s=>s!=='–'
+      ?`<td><span class="sub-chip ${SUB_CHIP[s]||'pill-gray'}">${s}</span></td>`
+      :`<td><span style="color:var(--text3)">–</span></td>`
+    ).join('')+`</tr>`
+  ).join('');
+}
+
+// ═══════════════════════════════════════════════════
+//  NOTES
+// ═══════════════════════════════════════════════════
+function saveNote(){
+  const v=document.getElementById('note-text').value.trim();
+  if(!v){ toast('Write something first!','error'); return; }
+  const tag=document.getElementById('note-tag').value;
+  const icons={note:'📝',formula:'🔢',reminder:'⏰',important:'⭐'};
+  notes.unshift({
+    id:Date.now(), text:v, tag, icon:icons[tag],
+    date:new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})
+  });
+  document.getElementById('note-text').value='';
+  localStorage.setItem('sos2-notes',JSON.stringify(notes));
+  renderNotes(); toast('Note saved! 📝');
+}
+
+function delNote(id){
+  notes=notes.filter(x=>x.id!==id);
+  localStorage.setItem('sos2-notes',JSON.stringify(notes));
+  renderNotes(); toast('Note deleted');
+}
+
+function renderNotes(){
+  const el=document.getElementById('notes-list');
+  if(!notes.length){
+    el.innerHTML='<div class="empty-state"><div class="ei">📭</div><div class="et">No notes yet. Add one above!</div></div>';
+    return;
+  }
+  const tagColor={note:'pill-blue',formula:'pill-amber',reminder:'pill-red',important:'pill-amber'};
+  el.innerHTML=notes.map(n=>`
+    <div class="note-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <span class="pill ${tagColor[n.tag]||'pill-blue'}">${n.icon} ${n.tag}</span>
+        <button class="btn-icon btn-danger" onclick="delNote(${n.id})">🗑️</button>
+      </div>
+      <div class="note-text">${esc(n.text)}</div>
+      <div class="note-footer"><span class="note-date">${n.date}</span></div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════
+//  POMODORO
+// ═══════════════════════════════════════════════════
+function setMode(m){
+  if(pomoRunning) return;
+  pomoMode=m; pomoSeconds=MODES[m].s; pomoTotal=MODES[m].s;
+  document.querySelectorAll('.pomo-mode').forEach((b,i)=>
+    b.classList.toggle('active',['work','short','long'][i]===m));
+  document.getElementById('pomo-circle').style.stroke=MODES[m].c;
+  document.getElementById('pomo-label').textContent=MODES[m].l;
+  updatePomoDisplay();
+}
+
+function togglePomo(){
+  if(pomoRunning){
+    clearInterval(pomoInterval); pomoRunning=false;
+    document.getElementById('pomo-btn').textContent='▶ Start';
+  } else {
+    pomoRunning=true;
+    document.getElementById('pomo-btn').textContent='⏸ Pause';
+    pomoInterval=setInterval(tickPomo,1000);
+  }
+}
+
+function tickPomo(){
+  if(pomoSeconds<=0){
+    clearInterval(pomoInterval); pomoRunning=false;
+    document.getElementById('pomo-btn').textContent='▶ Start';
+    if(pomoMode==='work'){
+      pomoCount++; localStorage.setItem('sos2-pomo',pomoCount);
+      toast('🎉 Focus session complete! Take a break!','info');
+    } else {
+      toast('⏰ Break over! Time to study!','info');
+    }
+    return;
+  }
+  pomoSeconds--; updatePomoDisplay();
+}
+
+function resetPomo(){
+  clearInterval(pomoInterval); pomoRunning=false;
+  pomoSeconds=MODES[pomoMode].s;
+  document.getElementById('pomo-btn').textContent='▶ Start';
+  updatePomoDisplay();
+}
+
+function updatePomoDisplay(){
+  const m=Math.floor(pomoSeconds/60), s=pomoSeconds%60;
+  document.getElementById('pomo-display').textContent=
+    String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  const perc=pomoSeconds/pomoTotal;
+  document.getElementById('pomo-circle').style.strokeDashoffset=553*(1-perc);
+  document.getElementById('pomo-count').textContent=pomoCount;
+}
+
+// ═══════════════════════════════════════════════════
+//  CALENDAR
+// ═══════════════════════════════════════════════════
+function calNav(d){ calDate=new Date(calDate.getFullYear(),calDate.getMonth()+d,1); renderCal(); }
+
+function renderCal(){
+  const y=calDate.getFullYear(), m=calDate.getMonth();
+  document.getElementById('cal-title').textContent=
+    new Date(y,m).toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  document.getElementById('cal-heads').innerHTML=days.map(d=>`<div class="cal-head">${d}</div>`).join('');
+  const first=new Date(y,m,1).getDay(), last=new Date(y,m+1,0).getDate();
+  const today=new Date().toISOString().split('T')[0];
+  const taskDates=new Set(tasks.filter(t=>t.due).map(t=>t.due));
+  let html='';
+  for(let i=0;i<first;i++){
+    const d=new Date(y,m,1-first+i);
+    html+=`<div class="cal-day other-month">${d.getDate()}</div>`;
+  }
+  for(let d=1;d<=last;d++){
+    const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isT=ds===today, hasE=taskDates.has(ds);
+    html+=`<div class="cal-day${isT?' today':''}${hasE?' has-event':''}" onclick="showCalDay('${ds}')">${d}${hasE&&!isT?'<br>':'</br>'}</div>`;
+  }
+  document.getElementById('cal-grid').innerHTML=html;
+}
+
+function showCalDay(ds){
+  const label=new Date(ds+'T00:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('cal-sel-date').textContent='📅 '+label;
+  const dt=tasks.filter(t=>t.due===ds);
+  const el=document.getElementById('cal-events-list');
+  if(!dt.length){
+    el.innerHTML='<div class="empty-state" style="padding:1rem"><div class="et">No tasks due on this date</div></div>';
+    return;
+  }
+  el.innerHTML='<div>'+dt.map(t=>`
+    <div class="task-item">
+      <div class="cb-wrap"><input type="checkbox" class="cb" ${t.done?'checked':''} onchange="toggleTask(${t.id})"/></div>
+      <div class="task-body">
+        <div class="task-title ${t.done?'done':''}">${esc(t.title)}</div>
+        <div class="task-meta">
+          <span class="pill ${SUBS[t.subject]||'pill-gray'}">${t.subject}</span>
+          <span class="pill ${t.priority==='high'?'pill-red':t.priority==='medium'?'pill-amber':'pill-green'}">${t.priority}</span>
+        </div>
+      </div>
+    </div>`).join('')+'</div>';
+}
+
+// ═══════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════
+(function init(){
+  const today=new Date().toISOString().split('T')[0];
+  document.getElementById('t-due').value=today;
+  renderDash(); renderTasks(); renderTT();
+  renderNotes(); updateBadge(); updatePomoDisplay(); renderCal();
+  filterTasks('all');
+})();
+</script>
+</body>
+</html>
